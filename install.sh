@@ -2,7 +2,7 @@
 # ===== ENVIRONMENT INSTALL SCRIPT (ENTRY) =====
 # POSIX互換OS用の共通エントリポイント
 #   1. 外部dotfilesの取得 ($EXTERNAL_DOTFILES_REPO が設定されていれば)
-#   2. OS専用スクリプトの実行 (darwin: install-mac.sh)
+#   2. OS専用スクリプトの実行 (darwin: install-mac.sh, linux: install-linux.sh)
 #   3. packages[-<os>]/git-repos.txt に記載のリポジトリを git clone
 #   4. home/ と home-<os>/ 以下を $HOME に同じ相対パスでシンボリックリンク
 #        例) <repo>/home/.config/git/config -> ~/.config/git/config
@@ -107,6 +107,7 @@ fi
 # 2. OS専用の処理 (パッケージマネージャ等)
 case "$OS" in
     darwin) "$SCRIPT_DIR/install-mac.sh" ;;
+    linux) "$SCRIPT_DIR/install-linux.sh" ;;
     *) echo "info:   $OS 専用のセットアップはありません (リンクのみ行います)" ;;
 esac
 

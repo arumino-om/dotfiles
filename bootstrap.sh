@@ -2,7 +2,7 @@
 # ===== BOOTSTRAP SCRIPT =====
 # まだリポジトリが無いマシン向けの入口
 #   1. Homebrew のインストール (macOS．Command Line Tools も同時に入る)
-#   2. git, gh のインストール
+#   2. git, gh のインストール (macOS: Homebrew, Ubuntu/Debian: apt)
 #   3. gh の認証 ($GH_TOKEN があればそれを保存，無ければ対話ログイン) と git への認証設定
 #   4. dotfiles を clone (済みなら pull) して install.sh を実行
 #
@@ -40,6 +40,67 @@ ensure_homebrew() {
     ensure_homebrew
 }
 
+# root ならそのまま，そうでなければ sudo を付けて実行する
+# (sudo のパスワードは sudo 自身が端末から読むので run_tty は不要)
+as_root() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo "$@"
+    else
+        echo "sudo が見つかりません．root で実行するか sudo を導入してください" >&2
+        exit 1
+    fi
+}
+
+# curl | bash の残りを読み込まないよう標準入力を塞いで apt-get を実行する
+apt_get() {
+    as_root env DEBIAN_FRONTEND=noninteractive apt-get "$@" </dev/null
+}
+
+# gh 公式の apt リポジトリを登録する (https://github.com/cli/cli/blob/trunk/docs/install_linux.md)
+# 失敗したら 1 を返す (呼び出し側でディストリ標準の gh にフォールバック)
+add_gh_apt_repo() {
+    local keyring=/etc/apt/keyrings/githubcli-archive-keyring.gpg
+    local list=/etc/apt/sources.list.d/github-cli.list
+    [ -f "$list" ] && return 0
+
+    echo "apt:    gh のリポジトリを追加"
+    local tmp
+    tmp="$(mktemp)"
+    if ! curl -fsSL -o "$tmp" https://cli.github.com/packages/githubcli-archive-keyring.gpg; then
+        rm -f "$tmp"
+        return 1
+    fi
+    as_root mkdir -p -m 755 /etc/apt/keyrings /etc/apt/sources.list.d
+    as_root install -m 644 "$tmp" "$keyring"
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] https://cli.github.com/packages stable main" >"$tmp"
+    as_root install -m 644 "$tmp" "$list"
+    rm -f "$tmp"
+}
+
+# Ubuntu/Debian: git, gh を apt でインストール
+ensure_apt_tools() {
+    local missing=()
+    command -v git >/dev/null 2>&1 || missing+=(git)
+    command -v gh >/dev/null 2>&1 || missing+=(gh)
+    [ ${#missing[@]} -eq 0 ] && return 0
+
+    if [[ " ${missing[*]} " == *" gh "* ]]; then
+        # リポジトリ登録に必要なもの
+        command -v curl >/dev/null 2>&1 && [ -d /etc/ssl/certs ] || {
+            apt_get update
+            apt_get install -y ca-certificates curl
+        }
+        add_gh_apt_repo ||
+            echo "warn:   gh のリポジトリを追加できませんでした．ディストリ標準の gh を使います" >&2
+    fi
+
+    echo "apt:    ${missing[*]}"
+    apt_get update
+    apt_get install -y "${missing[@]}"
+}
+
 ensure_tools() {
     if [ "$(uname)" = "Darwin" ]; then
         ensure_homebrew
@@ -47,6 +108,8 @@ ensure_tools() {
         for pkg in git gh; do
             brew list --formula "$pkg" >/dev/null 2>&1 || brew install "$pkg"
         done
+    elif command -v apt-get >/dev/null 2>&1; then
+        ensure_apt_tools
     fi
 
     local cmd
