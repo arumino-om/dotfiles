@@ -2,7 +2,8 @@
 my dotfiles
 
 ## Setup
-クローンしていない場合は，下記ブートストラップを実行します．セットアップに必要な最低限のパッケージをインストールし，このリポジトリをクローンして `install.sh` を実行します．
+クローンしていない場合は，下記ブートストラップを実行します．セットアップに必要な最低限のパッケージ (git, gh) をインストールし，このリポジトリをクローンして `install.sh` を実行します．
+対応OSは macOS (Homebrew) と Ubuntu/Debian (apt) です．Ubuntu では root 以外で実行すると `sudo` のパスワードを求められます．
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/arumino-om/dotfiles/refs/heads/main/bootstrap.sh | bash
@@ -33,6 +34,9 @@ GitHub Codespaces では，Settings → Codespaces の dotfiles 設定でこの�
 | `home-<os>/` | OS専用 (`darwin`, `linux`, ...) |
 | `packages/git-repos.txt`, `packages-<os>/git-repos.txt` | git clone するリポジトリ (`<URL> <$HOMEからの相対パス>`) |
 | `packages-darwin/Brewfile` | `brew bundle` でインストールするもの |
+| `packages-linux/apt-packages.txt` | `apt-get install` するもの (Ubuntu/Debian．1行1パッケージ) |
+
+gh は Ubuntu の標準パッケージだと古いため，`bootstrap.sh` で公式の apt リポジトリ (`cli.github.com`) を登録してからインストールします (登録できない場合は標準パッケージを使います)．
 
 既存ファイルは `~/.dotfiles_backup/<日時>/` に退避されます．
 `EXTERNAL_DOTFILES_REPO` を設定すると `external/` に clone し，同じ構成で上書き適用します (外部側が優先)．
