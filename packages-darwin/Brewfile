@@ -1,15 +1,14 @@
 tap "shaunsingh/sfmono-nerd-font-ligaturized", trusted: true
-tap "tsung-ju/iguanatexmac", trusted: true
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
-# GitHub command-line tool (bootstrap.sh でも導入)
+# GitHub command-line tool
 brew "gh"
 # Interpreter for PostScript and PDF
 brew "ghostscript"
-# Distributed revision control system (bootstrap.sh でも導入)
-brew "git"
 # Remote repository management made easy
 brew "ghq"
+# Distributed revision control system
+brew "git"
 # HTTP(S) server and reverse proxy, and IMAP/POP3 proxy server
 brew "nginx", restart_service: :changed
 # Prints a steam locomotive if you type sl instead of ls
@@ -24,12 +23,12 @@ cask "adobe-acrobat-reader"
 cask "atok"
 # Anthropic's official Claude AI desktop app
 cask "claude"
+# Terminal-based AI coding assistant
+cask "claude-code"
+# San Francisco Mono with programming ligatures and Nerd Fonts icons
 cask "font-sf-mono-nerd-font-ligaturized"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
-cask "tsung-ju/iguanatexmac/iguanatexmac"
-# Hex editor for reverse engineers
-cask "imhex"
 # Manager for Morisawa Fonts
 cask "morisawa-desktop-manager"
 # Control your tools with a few keystrokes
